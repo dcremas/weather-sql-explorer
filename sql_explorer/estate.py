@@ -36,6 +36,7 @@ SITES = [
     ("dtiles", "D-Tiles", "https://dtiles.dustincremascoli.com/"),
     ("solitaire", "Solitaire", "https://solitaire.dustincremascoli.com/"),
     ("sudoku", "Sudoku", "https://sudoku.dustincremascoli.com/"),
+    ("poker", "Video Poker", "https://poker.dustincremascoli.com/"),
 ]
 
 SITES_CURRENT = "sql"
