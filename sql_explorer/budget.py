@@ -49,6 +49,12 @@ STATE_PATH = Path(
 # laptop without a code change.
 MAX_QUESTIONS_PER_SESSION = int(os.environ.get("SQLX_MAX_SESSION_QUESTIONS", "12"))
 MAX_TOKENS_PER_DAY = int(os.environ.get("SQLX_MAX_DAILY_TOKENS", "2000000"))
+# Questions a day across every visitor, counted in the same ledger; 0 means no
+# daily question cap (the token cap still applies). Added 2026-12-02 so the public
+# showcase costs cents a day: the box runs 10. Like the token cap it is checked
+# before a question runs, so simultaneous questions can overshoot it by at most
+# the number answered at once (nginx limit_conn caps that).
+MAX_QUESTIONS_PER_DAY = int(os.environ.get("SQLX_MAX_DAILY_QUESTIONS", "0"))
 # 28, raised from 20 on 2026-09-08 with the move to Gemini 3.8 Flash, which
 # needs more agent steps than 3.7 did for the same work. Measured on the same
 # Denver question, against the live MCP server: 3.7 took 16/17/17/20 steps and
@@ -141,12 +147,18 @@ def status() -> dict:
     try:
         state = _with_ledger(lambda s: s)
         used = int(state.get("tokens", 0))
+        asked = int(state.get("questions", 0))
         return {
             "date": state.get("date"),
             "tokens_used": used,
             "tokens_limit": MAX_TOKENS_PER_DAY,
             "remaining": max(0, MAX_TOKENS_PER_DAY - used),
-            "questions_today": int(state.get("questions", 0)),
+            "questions_today": asked,
+            "questions_limit": MAX_QUESTIONS_PER_DAY,
+            # None when there is no daily question cap.
+            "questions_left": (
+                max(0, MAX_QUESTIONS_PER_DAY - asked) if MAX_QUESTIONS_PER_DAY else None
+            ),
             "healthy": True,
         }
     except Exception as exc:  # noqa: BLE001 - must not take the page down
@@ -156,6 +168,8 @@ def status() -> dict:
             "tokens_limit": MAX_TOKENS_PER_DAY,
             "remaining": 0,
             "questions_today": 0,
+            "questions_limit": MAX_QUESTIONS_PER_DAY,
+            "questions_left": 0,
             "healthy": False,
             "error": str(exc),
         }
@@ -190,6 +204,14 @@ def check_can_spend(session_questions: int) -> None:
             "This demo has reached its daily usage budget and will reset at "
             "00:00 UTC. The database and the MCP server are unaffected -- only "
             "the language model is paused."
+        )
+
+    asked = int(state.get("questions", 0))
+    if MAX_QUESTIONS_PER_DAY and asked >= MAX_QUESTIONS_PER_DAY:
+        raise BudgetExceeded(
+            f"This demo has answered its {MAX_QUESTIONS_PER_DAY} questions for today "
+            "and will reset at 00:00 UTC. The database and the MCP server are "
+            "unaffected -- only the language model is paused."
         )
 
 

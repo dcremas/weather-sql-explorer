@@ -172,9 +172,13 @@ ANTHROPIC_API_KEY=
 # Uncomment to switch models (bare gemini-*/claude-*, or provider:model). This file overrides the unit's Environment= line,
 # so a switch is this line plus a restart of sql-explorer -- no redeploy.
 #SQLX_MODEL=claude-sonnet-5-5
-# Spend caps. Tighter here than the laptop defaults: this endpoint is public.
-SQLX_MAX_SESSION_QUESTIONS=10
-SQLX_MAX_DAILY_TOKENS=1500000"
+SQLX_MODEL=gemini-3.8-flash
+# Spend caps. Tighter here than the laptop defaults: this endpoint is public, and
+# a showcase (2026-12-02: 3 questions a visit, 10 a day across all visitors, with
+# the token cap as a backstop).
+SQLX_MAX_SESSION_QUESTIONS=3
+SQLX_MAX_DAILY_QUESTIONS=10
+SQLX_MAX_DAILY_TOKENS=1000000"
 
 # --- 5. systemd --------------------------------------------------------------
 log "systemd units"
