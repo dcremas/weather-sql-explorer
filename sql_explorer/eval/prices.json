@@ -4,6 +4,7 @@
   "prices": {
     "gemini-3.8-flash":   {"input": 0.75, "output": 3.75, "cached_input": 0.075, "source": "ai.google.dev/gemini-api/docs/pricing; doubles to 1.50 / 7.50 / 0.15 on 2027-01-01"},
     "gemini-4-argon":     {"input": 2.00, "output": 10.00, "cached_input": 0.10, "source": "blog.google Gemini 4 Argon launch post, introductory; rises to 4.00 / 20.00 / 0.20 after 2026-11-30"},
+    "claude-haiku-5-5":   {"input": 0.10, "output": 0.50,  "cached_input": 0.01, "source": "Anthropic, prompts under 100K tokens (0.50 / 2.50 above)"},
     "claude-haiku-4-5":   {"input": 1.00, "output": 5.00,  "cached_input": 0.10, "source": "Anthropic"},
     "claude-sonnet-5-5":  {"input": 2.00, "output": 10.00, "cached_input": 0.20, "source": "Anthropic"},
     "claude-opus-5-5":    {"input": 4.00, "output": 20.00, "cached_input": 0.20, "source": "Anthropic"},

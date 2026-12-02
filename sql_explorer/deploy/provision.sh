@@ -163,16 +163,14 @@ make_env /etc/weather-mcp  /etc/weather-mcp/mcp.env  weathermcp \
     "# Password for the mcp_ro Postgres role.
 MCP_DB_PASSWORD="
 make_env /etc/sql-explorer /etc/sql-explorer/app.env sqlxapp \
-    "# Google AI Studio key for Gemini.
-GOOGLE_API_KEY=
-# Claude API key (platform.claude.com), read only when SQLX_MODEL is claude-*.
+    "# Claude API key (platform.claude.com), for SQLX_MODEL's claude-* model.
 ANTHROPIC_API_KEY=
 # Any other provider's key goes here too, e.g. OPENAI_API_KEY= -- the full list
 # is in sql_explorer/.env.example and sql_explorer/llm.py.
 # Uncomment to switch models (bare gemini-*/claude-*, or provider:model). This file overrides the unit's Environment= line,
 # so a switch is this line plus a restart of sql-explorer -- no redeploy.
 #SQLX_MODEL=claude-sonnet-5-5
-SQLX_MODEL=gemini-3.8-flash
+SQLX_MODEL=claude-haiku-5-5
 # Spend caps. Tighter here than the laptop defaults: this endpoint is public, and
 # a showcase (2026-12-02: 3 questions a visit, 10 a day across all visitors, with
 # the token cap as a backstop).

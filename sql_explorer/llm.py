@@ -186,9 +186,11 @@ def _anthropic(choice: Choice, effort: str, where: str) -> tuple[Any, list]:
         settings["thinking"] = {"type": "adaptive"}
         settings["effort"] = effort
         # If a safety classifier declines a turn, the API retries it on a substitute model
-        # instead of returning an empty answer.
-        settings["betas"] = ["server-side-fallback-2026-07-01"]
-        settings["model_kwargs"] = {"fallbacks": "default"}
+        # instead of returning an empty answer. Not on Haiku 5.5: it has no server-side
+        # fallback ("default" does nothing there and a list of models is a 400).
+        if not choice.model.startswith("claude-haiku"):
+            settings["betas"] = ["server-side-fallback-2026-07-01"]
+            settings["model_kwargs"] = {"fallbacks": "default"}
     # Caches the system prompt and tool schemas, and the growing conversation between the
     # turns of one question -- each turn resends every describe_table result. The ledger
     # still counts cached tokens at full size (usage_metadata does), which overstates
